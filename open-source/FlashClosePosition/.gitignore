@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+lib/
+
+# Build artifacts
+out/
+cache/
+cache-foundry/
+artifacts/
+
+# Environment variables
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+deploy.log
+*.log.*
+
+# Coverage
+coverage/
+coverage.json
+
+# Broadcast
+broadcast/
+
+# Deployment
+deployments/
+
+

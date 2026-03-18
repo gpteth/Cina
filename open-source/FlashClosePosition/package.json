@@ -1,0 +1,40 @@
+{
+  "name": "flash-close-position",
+  "version": "1.0.0",
+  "description": "Flash loan based position closing solution for DeFi protocols",
+  "main": "index.js",
+  "scripts": {
+    "compile": "forge build",
+    "test": "forge test",
+    "test:coverage": "forge coverage",
+    "lint": "solhint 'contracts/**/*.sol'",
+    "format": "forge fmt",
+    "deploy:sepolia": "forge script script/Deploy.s.sol:Deploy --rpc-url sepolia --broadcast -vvv",
+    "verify": "forge verify-contract"
+  },
+  "keywords": [
+    "solidity",
+    "defi",
+    "flash-loan",
+    "position-closing",
+    "ethereum",
+    "smart-contracts"
+  ],
+  "author": "Flash Close Position Contributors",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/flash-close-position.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/flash-close-position/issues"
+  },
+  "homepage": "https://github.com/your-org/flash-close-position#readme",
+  "devDependencies": {
+    "@openzeppelin/contracts": "^5.0.0",
+    "forge-std": "^1.7.0"
+  },
+  "dependencies": {}
+}
+
+
