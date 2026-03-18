@@ -51,6 +51,12 @@ contract UniswapV3SwapRouter {
     /// @notice WRMB 代币地址
     address public immutable WRMB;
 
+    /// @notice fxUSD 代币地址
+    address public immutable fxUSD;
+
+    /// @notice USDT 代币地址
+    address public immutable USDT;
+
     /*********
      * Events *
      *********/
@@ -90,10 +96,14 @@ contract UniswapV3SwapRouter {
     /// @param _swapRouter Uniswap V3 SwapRouter 地址
     /// @param _weth WETH 地址
     /// @param _wrmb WRMB 代币地址
-    constructor(address _swapRouter, address _weth, address _wrmb) {
+    /// @param _fxUSD fxUSD 代币地址
+    /// @param _usdt USDT 代币地址
+    constructor(address _swapRouter, address _weth, address _wrmb, address _fxUSD, address _usdt) {
         swapRouter = _swapRouter;
         WETH = _weth;
         WRMB = _wrmb;
+        fxUSD = _fxUSD;
+        USDT = _usdt;
     }
 
     /****************************
@@ -254,6 +264,92 @@ contract UniswapV3SwapRouter {
         wrmbAmount = ISwapRouter(swapRouter).exactInput(params);
 
         emit TokenSwapped(collateralToken, WRMB, collateralAmount, wrmbAmount, recipient);
+    }
+
+    /// @notice fxUSD 兑换为抵押品代币（路径：fxUSD -> USDT -> collateral）
+    /// @param collateralToken 抵押品代币地址（如 wstETH）
+    /// @param fxUSDAmount fxUSD 数量
+    /// @param minCollateralOut 最小抵押品输出数量
+    /// @param fxUSDToUSDTFee fxUSD-USDT 池费率
+    /// @param usdtToCollateralFee USDT-collateral 池费率
+    /// @param recipient 接收者地址
+    /// @return collateralAmount 实际抵押品数量
+    function swapFxUSDToCollateral(
+        address collateralToken,
+        uint256 fxUSDAmount,
+        uint256 minCollateralOut,
+        uint24 fxUSDToUSDTFee,
+        uint24 usdtToCollateralFee,
+        address recipient
+    ) external returns (uint256 collateralAmount) {
+        // fxUSD -> USDT -> collateralToken 路径
+        bytes memory path = abi.encodePacked(
+            fxUSD,
+            fxUSDToUSDTFee,
+            USDT,
+            usdtToCollateralFee,
+            collateralToken
+        );
+
+        // 转入 fxUSD
+        IERC20(fxUSD).safeTransferFrom(msg.sender, address(this), fxUSDAmount);
+        IERC20(fxUSD).forceApprove(swapRouter, fxUSDAmount);
+
+        // 执行兑换
+        ISwapRouter.ExactInputParams memory params = ISwapRouter.ExactInputParams({
+            path: path,
+            recipient: recipient,
+            deadline: block.timestamp,
+            amountIn: fxUSDAmount,
+            amountOutMinimum: minCollateralOut
+        });
+
+        collateralAmount = ISwapRouter(swapRouter).exactInput(params);
+
+        emit TokenSwapped(fxUSD, collateralToken, fxUSDAmount, collateralAmount, recipient);
+    }
+
+    /// @notice 抵押品代币兑换为 fxUSD（路径：collateral -> USDT -> fxUSD）
+    /// @param collateralToken 抵押品代币地址（如 wstETH）
+    /// @param collateralAmount 抵押品数量
+    /// @param minFxUSDOut 最小 fxUSD 输出数量
+    /// @param collateralToUSDTFee collateral-USDT 池费率
+    /// @param usdtToFxUSDFee USDT-fxUSD 池费率
+    /// @param recipient 接收者地址
+    /// @return fxUSDAmount 实际 fxUSD 数量
+    function swapCollateralToFxUSD(
+        address collateralToken,
+        uint256 collateralAmount,
+        uint256 minFxUSDOut,
+        uint24 collateralToUSDTFee,
+        uint24 usdtToFxUSDFee,
+        address recipient
+    ) external returns (uint256 fxUSDAmount) {
+        // collateralToken -> USDT -> fxUSD 路径
+        bytes memory path = abi.encodePacked(
+            collateralToken,
+            collateralToUSDTFee,
+            USDT,
+            usdtToFxUSDFee,
+            fxUSD
+        );
+
+        // 转入抵押品
+        IERC20(collateralToken).safeTransferFrom(msg.sender, address(this), collateralAmount);
+        IERC20(collateralToken).forceApprove(swapRouter, collateralAmount);
+
+        // 执行兑换
+        ISwapRouter.ExactInputParams memory params = ISwapRouter.ExactInputParams({
+            path: path,
+            recipient: recipient,
+            deadline: block.timestamp,
+            amountIn: collateralAmount,
+            amountOutMinimum: minFxUSDOut
+        });
+
+        fxUSDAmount = ISwapRouter(swapRouter).exactInput(params);
+
+        emit TokenSwapped(collateralToken, fxUSD, collateralAmount, fxUSDAmount, recipient);
     }
 
     /*************************

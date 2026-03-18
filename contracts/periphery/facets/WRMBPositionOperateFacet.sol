@@ -37,6 +37,24 @@ interface IUniswapV3SwapRouter {
         uint256 minWRMBOut,
         address recipient
     ) external returns (uint256 wrmbAmount);
+
+    function swapFxUSDToCollateral(
+        address collateralToken,
+        uint256 fxUSDAmount,
+        uint256 minCollateralOut,
+        uint24 fxUSDToUSDTFee,
+        uint24 usdtToCollateralFee,
+        address recipient
+    ) external returns (uint256 collateralAmount);
+
+    function swapCollateralToFxUSD(
+        address collateralToken,
+        uint256 collateralAmount,
+        uint256 minFxUSDOut,
+        uint24 collateralToUSDTFee,
+        uint24 usdtToFxUSDFee,
+        address recipient
+    ) external returns (uint256 fxUSDAmount);
 }
 
 /// @title WRMBPositionOperateFacet

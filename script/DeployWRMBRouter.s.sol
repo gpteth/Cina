@@ -52,6 +52,7 @@ contract DeployWRMBRouter is Script {
     address constant UNISWAP_V3_ROUTER_SEPOLIA = 0x3bFA4769FB09eefC5a80d6E87c3B9C650f7Ae48E;
     address constant WETH_SEPOLIA = 0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14;
     address constant MORPHO_SEPOLIA = 0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb;
+    address constant USDT_SEPOLIA = 0x45Dd667b7C97F7c7B9135dA7f8674dF7d6662737;
 
     // 部署的合约地址
     address public wrmb;
@@ -138,7 +139,9 @@ contract DeployWRMBRouter is Script {
         UniswapV3SwapRouter router = new UniswapV3SwapRouter(
             UNISWAP_V3_ROUTER_SEPOLIA,
             WETH_SEPOLIA,
-            wrmb
+            wrmb,
+            fxUSD,
+            USDT_SEPOLIA
         );
         uniswapSwapRouter = address(router);
         console.log("UniswapV3SwapRouter deployed at:", uniswapSwapRouter);
